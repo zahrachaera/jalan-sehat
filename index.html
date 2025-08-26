@@ -1,0 +1,130 @@
+[18:39, 8/26/2025] sapa: <!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Aplikasi Jalan Sehat</title>
+  <style>
+    :root{
+      --accent:#3b82f6;--bg:#f7fbff;--card:#ffffff;--muted:#6b7280;
+    }
+    *{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#fff);color:#111;}
+    header{background:linear-gradient(90deg,#7dd3fc,#60a5fa);padding:20px;color:#fff;display:flex;align-items:center;gap:14px;}
+    header h1{margin:0;font-size:20px}
+    main{max-width:1000px;margin:auto;padding:16px;}
+    .grid{display:grid;grid-template-columns:350px 1fr;gap:18px;}
+    .card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.05);}
+    label{font-size:13px;margin-top:8px;display:block;color:var(--muted)}
+    input,button{width:100%;padding:10px;border-radius:8px;border:1px solid #e5eaf0;font-size:14px;}
+    button{background:var(--accent);color:#fff;cursor:pointer;border:none;}
+    .controls{display:flex;gap:8px;margin-top:10px;}
+    .participants{margin-top:12px;max-height:220px;overflow:auto;}
+    .participant{display:flex;justify-content:space-between;align-items:center;border:1px dashed #ddd;padding:8px;border-radius:8px;margin-bottom:6px;}
+    .route-preview{height:240px;border-radius:10px;background:linear-gradient(180deg,#eef7ff,#fff);display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+    .certificate{padding:16px;border:2px dashed var(--accent);border-radius:12px;text-align:center;}
+    .cert-title{font-size:18px;font-weight:600;margin:6px 0;}
+    .cert-sub{font-size:14px;color:var(--muted);margin-bottom:10px;}
+    footer{text-align:center;color:var(--muted);font-size:13px;margin-top:20px;}
+    @media(max-width:850px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏃 Aplikasi Jalan Sehat</h1>
+  </header>
+
+  <main>
+    <div class="grid">
+      <!-- Sidebar -->
+      <div class="card">
+        <h3>Atur Acara</h3>
+        <label>Nama Acara</label>
+        <input id="eventName" value="Jalan Sehat Bersama"/>
+        <label>Tanggal & Waktu</label>
+        <input id="eventDate" type="datetime-local"/>
+        <label>Lokasi Mulai</label>
+        <input id="startPlace" placeholder="Contoh: Lapangan SMA"/>
+        <div class="controls">
+          <button onclick="startEvent()">Mulai</button>
+          <button style="background:#ef4444" onclick="resetApp()">Reset</button>
+        </div>
+
+        <h3 style="margin-top:16px">Tambah Peserta</h3>
+        <label>Nama Peserta</label>
+        <input id="participantName" placeholder="Nama lengkap"/>
+        <button style="margin-top:6px" onclick="addParticipant()">Tambah</button>
+
+        <div class="participants" id="participantsList"></div>
+      </div>
+
+      <!-- Konten kanan -->
+      <div>
+        <div class="route-preview">
+          <p>🗺️ Preview Rute Jalan Sehat</p>
+        </div>
+        <div class="certificate" id="certBox" style="display:none;">
+          <div class="cert-title">Sertifikat Jalan Sehat</div>
+          <div class="cert-sub" id="certInfo"></div>
+          <button onclick="printCert()">Cetak Sertifikat</button>
+        </div>
+      </div>
+    </div>
+    <footer>© 2025 Aplikasi Jalan Sehat — SMAN/Komunitas</footer>
+  </main>
+
+  <script>
+    let participants=[];
+
+    function addParticipant(){
+      const name=document.getElementById("participantName").value.trim();
+      if(!name){alert("Masukkan nama peserta!");return;}
+      participants.push(name);
+      document.getElementById("participantName").value="";
+      renderParticipants();
+    }
+
+    function renderParticipants(){
+      const list=document.getElementById("participantsList");
+      list.innerHTML="";
+      participants.forEach((p,i)=>{
+        const div=document.createElement("div");
+        div.className="participant";
+        div.innerHTML=`<span>${p}</span>
+          <button style="background:#ef4444;width:auto;padding:4px 8px" onclick="removeParticipant(${i})">Hapus</button>`;
+        list.appendChild(div);
+      });
+    }
+
+    function removeParticipant(i){
+      participants.splice(i,1);
+      renderParticipants();
+    }
+
+    function startEvent(){
+      const name=document.getElementById("eventName").value;
+      const date=document.getElementById("eventDate").value;
+      const place=document.getElementById("startPlace").value;
+      if(!name||!date||!place){alert("Lengkapi data acara!");return;}
+      document.getElementById("certBox").style.display="block";
+      document.getElementById("certInfo").innerText=${name} | ${place} | ${new Date(date).toLocaleString()};
+    }
+
+    function resetApp(){
+      document.getElementById("eventName").value="";
+      document.getElementById("eventDate").value="";
+      document.getElementById("startPlace").value="";
+      participants=[];
+      renderParticipants();
+      document.getElementById("certBox").style.display="none";
+    }
+
+    function printCert(){
+      const cert=document.getElementById("certBox").innerHTML;
+      const win=window.open("","Cetak","width=600,height=400");
+      win.document.write(<html><head><title>Sertifikat</title></head><body>${cert}</body></html>);
+      win.document.close();win.print();
+    }
+  </script>
+</body>
+</html>
